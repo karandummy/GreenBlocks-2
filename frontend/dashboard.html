@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard — Carbon Credits</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>Developer Dashboard</h2>
+        <div class="nav">
+          <span id="addr" class="addr"></span>
+          <button onclick="location.href='myProject.html'">My Projects</button>
+          <button onclick="location.href='project.html'">New Project</button>
+          <button onclick="location.href='claim.html'">Claim Credit</button>
+          <button onclick="logout()" style="background:#ef4444">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Your Projects</h3>
+        <!-- <p class="small">This list is illustrative. Replace with an API call to fetch user's projects.</p> -->
+        <!-- <div id="projectsList" class="small"></div> -->
+      </div>
+
+        <div class="card small">
+            <h4>Quick actions</h4>
+            <ul>
+            <li>Register project → provide metadata & evidence</li>
+            <li>Upload MRV documents → stored on IPFS (backend PIN)
+            <li>Request token issuance → regulator validates & mints token</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+      requireWalletRedirect()
+      const addr = localStorage.getItem('walletAddress')
+      document.getElementById('addr').innerText = shorten(addr)
+
+      // Demo sample projects (replace with API fetch to backend)
+      const sample = [
+        {id:'P-001',name:'Afforest Hills',status:'Pending Verification'},
+        {id:'P-002',name:'Biochar Farm',status:'Verified'}
+      ]
+      const container = document.getElementById('projectsList')
+      sample.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `<b>${p.name}</b> <div class='small'>ID: ${p.id} — ${p.status}</div>`
+        container.appendChild(el)
+      })
+    </script>
+  </body>
+</html>

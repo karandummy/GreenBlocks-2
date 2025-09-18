@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Carbon Credits</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.0/dist/ethers.min.js"></script>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Login</h2>
+    </div>
+
+    <div class="card">
+      <h3>Connect MetaMask</h3>
+      <p class="small">Login with your registered wallet.</p>
+      <button id="loginBtn">Connect & Login</button>
+      <p id="status" class="small" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginBtn').addEventListener('click', async ()=>{
+      try {
+        const addr = await connectWallet();
+        // check if user exists
+        const res = await fetch("http://localhost:4000/api/users/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ walletAddress: addr })
+        });
+        const data = await res.json();
+        if(res.ok && data.user){
+          document.getElementById('status').innerText = "✅ Login successful!";
+          saveAndRedirect(addr); // go to dashboard
+        } else {
+          document.getElementById('status').innerText = "❌ Wallet not registered. Please register first.";
+        }
+      } catch(e){
+        document.getElementById('status').innerText = 'Error: ' + (e.message || e);
+      }
+    });
+  </script>
+</body>
+</html>

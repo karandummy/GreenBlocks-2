@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>New Project — Carbon Credits</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.0/dist/ethers.min.js"></script>
+    <script src="assets/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>Register New Project</h2>
+        <div class="nav">
+          <button onclick="location.href='dashboard.html'">Back</button>
+          <button onclick="logout()" style="background:#ef4444">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Project Name</label>
+        <input id="name" />
+        <label>Project Category</label>
+        <select id="category"><option>Afforestation</option><option>Renewable Energy</option><option>Soil Carbon</option><option>Carbon Capture</option></select>
+        <label>Country / Region</label>
+        <input id="country" />
+        <label>GPS Coordinates (lat,lng)</label>
+        <input id="coords" placeholder="12.9345,77.605" />
+        <label>Land Area (hectares)</label>
+        <input id="area" type="number" />
+        <label>Start Date</label>
+        <input id="start" type="date" />
+        <label>Developer Declaration</label>
+        <textarea id="decl" placeholder="I confirm the uploaded data is accurate"></textarea>
+
+        <div style="margin-top:12px"><button id="createBtn">Create Project</button></div>
+        <p id="msg" class="small"></p>
+      </div>
+    </div>
+
+    <script>
+  requireWalletRedirect()
+
+  document.getElementById('createBtn').addEventListener('click', async () => {
+    const wallet = localStorage.getItem("walletAddress"); // logged-in user’s wallet
+    const body = {
+      name: document.getElementById('name').value,
+      category: document.getElementById('category').value,
+      country: document.getElementById('country').value,
+      coords: document.getElementById('coords').value,
+      area: document.getElementById('area').value,
+      start: document.getElementById('start').value,
+      description: document.getElementById('decl').value,
+      owner: wallet   // 👈 attach wallet as owner
+    };
+
+    // Basic validation
+    if (!body.name || !body.coords) {
+      document.getElementById('msg').innerText = 'Provide name and coordinates';
+      return;
+    }
+
+    document.getElementById('msg').innerText = 'Creating project...';
+
+    try {
+      const res = await fetch("http://localhost:4000/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('msg').innerText = "✅ Project created with ID: " + data.project._id;
+        // Optionally redirect to dashboard or My Projects
+        // window.location.href = "myProject.html";
+      } else {
+        document.getElementById('msg').innerText = "❌ Error: " + (data.error || "Unknown");
+      }
+    } catch (e) {
+      document.getElementById('msg').innerText = 'Error: ' + (e.message || e);
+    }
+  });
+</script>
+  </body>
+</html>

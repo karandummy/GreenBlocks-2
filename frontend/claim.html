@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Claim Carbon Credits</title>
+</head>
+<body>
+  <div class="container">
+    <h2>Claim Carbon Credits</h2>
+
+    <form id="claimForm">
+      <label for="projectId">Select Project:</label>
+      <select id="projectId" required>
+        <option value="">-- Choose Project --</option>
+      </select>
+
+      <button type="submit">Submit Claim</button>
+    </form>
+
+    <h3>My Claim Requests</h3>
+    <table border="1" width="100%">
+      <thead>
+        <tr>
+          <th>Project ID</th>
+          <th>Requested By</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="claimsTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    
+  </script>
+</body>
+</html>

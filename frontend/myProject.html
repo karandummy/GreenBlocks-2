@@ -1,0 +1,127 @@
+<!-- FILE: myProjects.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Projects</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #ccc;
+      margin-bottom: 1rem;
+    }
+    .tab {
+      padding: 10px 15px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-bottom: none;
+      background: #f5f5f5;
+      margin-right: 5px;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab.active {
+      background: #fff;
+      font-weight: bold;
+    }
+    .tab-content {
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 0 6px 6px 6px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Projects</h1>
+  </header>
+
+  <main class="container">
+    <h2>Projects Created by You</h2>
+    <div id="tabsContainer" class="tabs"></div>
+    <div id="projectDetails" class="tab-content">Select a project to view details</div>
+  </main>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/app.js"></script>
+<script>
+  let projects = [];
+
+  async function loadProjects() {
+    // ✅ get logged-in wallet from localStorage (set during login/register)
+    const address = localStorage.getItem("walletAddress");
+
+    if (!address) {
+      document.getElementById("projectDetails").innerHTML = 
+        "<p>Please login first. <a href='login.html'>Go to login</a></p>";
+      return;
+    }
+
+    try {
+      // Fetch projects owned by this user
+      console.log("Fetching projects for owner:", address);
+      const res = await fetch(`http://localhost:4000/api/projects?owner=${address}`);
+      projects = await res.json();
+
+      const tabs = document.getElementById("tabsContainer");
+      const details = document.getElementById("projectDetails");
+      tabs.innerHTML = "";
+      details.innerHTML = "Select a project to view details";
+
+      if (!projects.length) {
+        details.innerHTML = "<p>No projects found. Create one from dashboard.</p>";
+        return;
+      }
+
+      projects.forEach((p, index) => {
+        const tab = document.createElement("div");
+        tab.className = "tab" + (index === 0 ? " active" : "");
+        tab.innerText = p.name;
+        tab.onclick = () => showProject(p._id);
+        tabs.appendChild(tab);
+      });
+
+      // Auto-show first project
+      showProject(projects[0]._id);
+    } catch (err) {
+      document.getElementById("projectDetails").innerHTML =
+        "<p style='color:red'>Error loading projects: " + err.message + "</p>";
+    }
+  }
+
+  function showProject(projectId) {
+    const details = document.getElementById("projectDetails");
+    const project = projects.find(p => p._id === projectId);
+
+    // Reset tab styles
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+    const activeTab = Array.from(document.querySelectorAll(".tab"))
+      .find(t => t.innerText === project.name);
+    if (activeTab) activeTab.classList.add("active");
+
+    details.innerHTML = `
+      <h3>${project.name}</h3>
+      <p><strong>ID:</strong> ${project._id}</p>
+      <p><strong>Owner:</strong> ${project.owner}</p>
+      <p><strong>Status:</strong> ${project.status}</p>
+      <p><strong>Description:</strong> ${project.description || "No description"}</p>
+      <button onclick="goToUpload('${project._id}')">Upload MRV</button>
+      <button onclick="goToView('${project._id}')">View MRV</button>
+    `;
+  }
+
+  function goToUpload(projectId) {
+    window.location.href = `upload.html?projectId=${projectId}`;
+  }
+
+  function goToView(projectId) {
+    window.location.href = `view.html?projectId=${projectId}`;
+  }
+
+  loadProjects();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Upload MRV — Carbon Credits</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>Upload Evidence / MRV</h2>
+        <div class="nav">
+          <button onclick="location.href='myProjects.html'">Back</button>
+          <button onclick="logout()" style="background:#ef4444">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Project Details</h3>
+        <div id="projectInfo">Loading project...</div>
+      </div>
+
+      <div class="card">
+        <h3>Upload files</h3>
+        <p class="small">Files will be uploaded to IPFS via your backend.</p>
+
+        <input id="fileInput" type="file" multiple />
+        <textarea id="desc" placeholder="Short description"></textarea>
+        <div style="margin-top:8px">
+          <button id="uploadBtn">Upload to IPFS</button>
+        </div>
+        <p id="out" class="small"></p>
+      </div>
+    </div>
+
+    <script>
+      requireWalletRedirect();
+
+      // ✅ Get projectId from query string
+      const urlParams = new URLSearchParams(window.location.search);
+      const projectId = urlParams.get("projectId");
+
+      // 🔹 Load project details
+      async function loadProject() {
+        if (!projectId) {
+          document.getElementById("projectInfo").innerText = "❌ No project selected.";
+          return;
+        }
+        try {
+          const res = await fetch(`http://localhost:4000/api/projects/${projectId}`);
+          if (!res.ok) throw new Error("Project not found");
+          const project = await res.json();
+          document.getElementById("projectInfo").innerHTML = `
+            <p><strong>Name:</strong> ${project.name}</p>
+            <p><strong>ID:</strong> ${project._id}</p>
+            <p><strong>Owner:</strong> ${project.owner}</p>
+            <p><strong>Status:</strong> ${project.status}</p>
+            <p><strong>Description:</strong> ${project.description || "No description"}</p>
+          `;
+        } catch (err) {
+          document.getElementById("projectInfo").innerHTML =
+            `<p style="color:red">Error loading project: ${err.message}</p>`;
+        }
+      }
+
+      // 🔹 Upload handler
+      document.getElementById("uploadBtn").addEventListener("click", async () => {
+        const files = document.getElementById("fileInput").files;
+        const desc = document.getElementById("desc").value;
+        const statusEl = document.getElementById("out");
+
+        if (!projectId || files.length === 0) {
+          statusEl.innerText = "❌ Select a project and at least one file";
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append("projectId", projectId);
+        fd.append("description", desc);
+        for (let i = 0; i < files.length; i++) {
+          fd.append("files", files[i]);
+        }
+
+        try {
+          const res = await fetch("http://localhost:4000/api/mrv/upload", {
+            method: "POST",
+            body: fd,
+            // duplex: "half",
+            headers: { "X-Wallet-Address": localStorage.getItem("walletAddress") }
+          });
+
+          let data;
+          const contentType = res.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            data = await res.json();
+          } else {
+            const text = await res.text();
+            throw new Error("Server returned non-JSON: " + text);
+          }
+
+          if (res.ok) {
+            statusEl.style.color = "green";
+            statusEl.innerText =
+              "✅ MRV uploaded. Metadata IPFS CID: " + data.ipfsMetadata;
+          } else {
+            statusEl.style.color = "red";
+            statusEl.innerText = "❌ Error: " + (data.error || "Upload failed");
+          }
+        } catch (e) {
+          statusEl.style.color = "red";
+          statusEl.innerText = "❌ Upload failed: " + e.message;
+        }
+      });
+
+      // Load project details on page load
+      loadProject();
+    </script>
+  </body>
+</html>
